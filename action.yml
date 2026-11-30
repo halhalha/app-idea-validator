@@ -1,0 +1,57 @@
+name: App Idea Validator
+description: Rank app ideas by keyword demand and App Store competition (gap, interest, crowded first page) in your job summary.
+author: halhalha
+branding:
+  icon: bar-chart-2
+  color: orange
+inputs:
+  apify-token:
+    description: Your Apify API token (store it as a secret, e.g. secrets.APIFY_TOKEN). The checks run on your Apify account.
+    required: true
+  ideas:
+    description: App ideas as search keywords, one per line (up to 100), e.g. habit tracker.
+    required: true
+  country:
+    description: Two-letter App Store country code, e.g. us, gb, jp.
+    required: false
+    default: us
+  language:
+    description: Two-letter language code for the demand signals, e.g. en, ja.
+    required: false
+    default: en
+  quick:
+    description: Quick mode (true) skips the A-Z long-tail expansion (faster); false measures the long tail too.
+    required: false
+    default: "true"
+  csv-path:
+    description: Where to write the ranked CSV.
+    required: false
+    default: app-ideas.csv
+  report-path:
+    description: Where to write the full JSON report.
+    required: false
+    default: app-ideas.json
+outputs:
+  best:
+    description: The idea with the biggest App Store gap
+    value: ${{ steps.validate.outputs.best }}
+  csv:
+    description: Path of the ranked CSV
+    value: ${{ steps.validate.outputs.csv }}
+  report:
+    description: Path of the JSON report
+    value: ${{ steps.validate.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - id: validate
+      shell: bash
+      env:
+        INPUT_TOKEN: ${{ inputs.apify-token }}
+        INPUT_IDEAS: ${{ inputs.ideas }}
+        INPUT_COUNTRY: ${{ inputs.country }}
+        INPUT_LANGUAGE: ${{ inputs.language }}
+        INPUT_QUICK: ${{ inputs.quick }}
+        INPUT_CSV: ${{ inputs.csv-path }}
+        INPUT_REPORT: ${{ inputs.report-path }}
+      run: python3 "${{ github.action_path }}/validate.py"
